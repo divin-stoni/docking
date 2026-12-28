@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aide au docking moléculaire | Divin Stoni Mbanimi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef4f3;--ink:#0f2b2e;--card:#fff;--accent:#b4530a;--on:#fff;--line:#9bb8b5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c2023;--ink:#e6f1ef;--card:#143034;--accent:#f2a654;--on:#1b1003;--line:#3d666a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:40px 20px}
+h1{font-size:2.3rem;line-height:1.1;margin:0 0 12px}
+h2{margin:40px 0 10px;font-size:1.35rem}
+a{color:var(--accent)}
+form{background:var(--card);padding:20px;border-radius:14px}
+label{display:block;margin-bottom:14px}
+input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+button{width:100%;padding:13px;font:700 1rem inherit;background:var(--accent);color:var(--on);border:0;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Aide au docking moléculaire</h1>
+<p>Je suis Divin Stoni Mbanimi, étudiant en Master de biotechnologie et santé à Casablanca. Je vous aide à tester comment des molécules peuvent se lier à votre protéine, et à comprendre les résultats.</p>
+
+<h2>Ce que vous recevez</h2>
+<ul>
+<li>La préparation de la protéine et des ligands</li>
+<li>Le docking avec AutoDock Vina, pour une ou plusieurs molécules</li>
+<li>Un contrôle par redocking quand un ligand de référence existe</li>
+<li>Un tableau des scores, les figures d’interactions et la méthode détaillée</li>
+<li>Une explication en français, avec les limites des résultats</li>
+</ul>
+<p>Un docking donne des prédictions. Elles doivent être confirmées expérimentalement. Vos données restent confidentielles.</p>
+<p><a href="https://doi.org/10.26434/chemrxiv.15005724/v1">Lire mon preprint sur ChemRxiv</a></p>
+
+<h2>Décrivez votre projet</h2>
+<form id="f">
+<label>Votre nom<input name="nom" required></label>
+<label>Protéine (nom ou code PDB)<input name="prot" required></label>
+<label>Molécules (noms ou SMILES)<textarea name="mol" rows="3" required></textarea></label>
+<label>Votre question<textarea name="q" rows="3" required></textarea></label>
+<label>Date souhaitée<input type="date" name="date"></label>
+<button>Préparer mon e-mail</button>
+<p>Votre messagerie s’ouvre avec le texte prêt. Vous pouvez y joindre vos fichiers avant d’envoyer. Si rien ne s’ouvre, écrivez à divinstonymbani@gmail.com.</p>
+</form>
+</main>
+<script>
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var d = new FormData(e.target);
+  var body = 'Nom : ' + d.get('nom') + '\nProtéine : ' + d.get('prot') +
+    '\nMolécules : ' + d.get('mol') + '\nQuestion : ' + d.get('q') +
+    '\nDate souhaitée : ' + (d.get('date') || 'à discuter');
+  location.href = 'mailto:divinstonymbani@gmail.com?subject=' +
+    encodeURIComponent('Demande de docking') + '&body=' + encodeURIComponent(body);
+});
+</script>
+</body>
+</html>
