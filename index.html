@@ -4,24 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f0e6">
-  <meta name="description" content="Docking moléculaire avec AutoDock Vina, préparation de structures et analyse des interactions protéine–ligand par Divin Stoni Mbanimi.">
+  <meta name="description" content="Service de docking moléculaire : préparation de protéines et ligands, calcul avec AutoDock Vina, redocking et analyse des interactions.">
   <title>Docking moléculaire — Divin Stoni Mbanimi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --paper: #f4f0e6;
       --paper-light: #faf8f1;
-      --ink: #181d1c;
-      --muted: #6b716a;
+      --ink: #182126;
+      --muted: #59656b;
       --line: #c9c8bc;
       --blue: #1739db;
-      --orange: #ef6045;
-      --acid: #dcef62;
+      --blue-dark: #122b9d;
+      --orange: #cf5c43;
+      --soft-blue: #e6eaf2;
       --rail: 226px;
-      --sans: "DM Sans", Arial, sans-serif;
-      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "IBM Plex Sans", Arial, sans-serif;
       --mono: "DM Mono", monospace;
     }
     * { box-sizing: border-box; }
@@ -35,10 +35,10 @@
     .identity { display: flex; align-items: center; gap: 12px; text-decoration: none; }
     .monogram { width: 43px; height: 43px; display: grid; place-items: center; border: 1px solid var(--ink); border-radius: 50%; font: 500 12px var(--mono); letter-spacing: -.1em; }
     .identity-text { display: grid; line-height: 1.1; }
-    .identity-text strong { font-size: 12px; letter-spacing: -.035em; }
-    .identity-text small { margin-top: 5px; color: var(--muted); font: 9px var(--mono); letter-spacing: .09em; text-transform: uppercase; }
-    .rail-nav { display: grid; gap: 3px; margin-top: 92px; }
-    .rail-nav a { display: grid; grid-template-columns: 27px 1fr; align-items: baseline; gap: 8px; padding: 9px 0; color: #59605a; font-size: 12px; text-decoration: none; }
+    .identity-text strong { font-size: 12px; letter-spacing: -.025em; }
+    .identity-text small { margin-top: 5px; color: var(--muted); font: 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+    .rail-nav { display: grid; gap: 3px; margin-top: 88px; }
+    .rail-nav a { display: grid; grid-template-columns: 27px 1fr; align-items: baseline; gap: 8px; padding: 9px 0; color: #4f5a60; font-size: 12px; text-decoration: none; }
     .rail-nav a span { color: var(--blue); font: 10px var(--mono); }
     .rail-nav a:hover { color: var(--blue); }
     .rail-note { margin-top: auto; padding-top: 17px; border-top: 1px solid var(--line); color: var(--muted); font: 9px/1.7 var(--mono); letter-spacing: .025em; }
@@ -46,127 +46,131 @@
     .rail-contact { display: inline-block; margin-top: 17px; color: var(--blue); font: 10px var(--mono); text-decoration: none; }
     .rail-contact:hover { text-decoration: underline; text-underline-offset: 4px; }
     .page { width: min(1450px, calc(100% - var(--rail))); margin-left: var(--rail); padding: 0 clamp(26px, 5vw, 82px); }
-    .masthead { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); color: #666c66; font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .masthead { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); color: #59656b; font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
     .masthead a { color: var(--ink); text-decoration: none; }
     .masthead a:hover { color: var(--blue); }
-    .hero { display: grid; grid-template-columns: 1.02fr .98fr; gap: clamp(35px, 5.5vw, 84px); align-items: center; padding: 82px 0 65px; }
-    .issue { display: flex; align-items: center; gap: 10px; margin: 0 0 24px; color: var(--blue); font: 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
-    .issue::before { width: 25px; height: 1px; background: var(--orange); content: ""; }
-    h1 { max-width: 720px; margin: 0 0 25px; font: 400 clamp(62px, 8.5vw, 124px)/.83 var(--serif); letter-spacing: -.055em; }
-    h1 span { display: block; }
-    h1 span:nth-child(2) { padding-left: .24em; color: var(--blue); font-style: italic; }
-    .hero-copy { max-width: 485px; margin: 0; color: #505750; font-size: 15px; line-height: 1.8; }
-    .hero-meta { display: flex; flex-wrap: wrap; gap: 9px 20px; margin-top: 25px; color: #626a63; font: 9px var(--mono); letter-spacing: .055em; text-transform: uppercase; }
-    .hero-meta span + span::before { display: inline-block; width: 4px; height: 4px; margin: 0 11px 2px 0; border-radius: 50%; background: var(--orange); content: ""; }
-    .hero-link { display: inline-flex; align-items: center; gap: 13px; margin-top: 32px; color: var(--ink); font-size: 12px; font-weight: 600; text-decoration: none; }
-    .hero-link b { display: inline-grid; width: 28px; height: 28px; place-items: center; border: 1px solid var(--blue); border-radius: 50%; color: var(--blue); font-size: 14px; font-weight: 400; transition: .2s; }
-    .hero-link:hover b { background: var(--blue); color: white; transform: translate(2px, -2px); }
+    .hero { display: grid; grid-template-columns: 1.04fr .96fr; gap: clamp(35px, 5vw, 75px); align-items: center; padding: 72px 0 58px; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 22px; color: var(--blue); font: 10px var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    .eyebrow::before { width: 24px; height: 1px; background: var(--orange); content: ""; }
+    h1 { max-width: 710px; margin: 0 0 24px; font: 700 clamp(48px, 6vw, 84px)/.98 var(--sans); letter-spacing: -.065em; }
+    h1 span { display: block; color: var(--blue); }
+    .hero-copy { max-width: 530px; margin: 0; color: #48545a; font-size: 18px; line-height: 1.62; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 9px 18px; margin-top: 22px; color: #59656b; font: 9px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+    .hero-meta span + span::before { display: inline-block; width: 4px; height: 4px; margin: 0 10px 2px 0; border-radius: 50%; background: var(--orange); content: ""; }
+    .hero-link { display: inline-flex; align-items: center; gap: 12px; margin-top: 27px; color: var(--blue); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .hero-link b { display: inline-grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--blue); border-radius: 50%; font-size: 15px; font-weight: 400; transition: .2s; }
+    .hero-link:hover b { background: var(--blue); color: white; transform: translate(2px, 2px); }
     .figure { position: relative; margin: 0; }
-    .figure-art { position: relative; min-height: 440px; overflow: hidden; display: grid; place-items: center; background: var(--blue); }
-    .figure-art::before { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.26) .65px, transparent .75px); background-size: 8px 8px; opacity: .42; content: ""; }
-    .figure-art img { position: relative; width: 112%; max-width: none; margin: 2% -6% 0; filter: drop-shadow(0 8px 1px rgba(0,0,0,.06)); }
-    .figure-stamp { position: absolute; top: 18px; left: 19px; z-index: 1; display: grid; gap: 4px; color: white; font: 9px var(--mono); letter-spacing: .09em; text-transform: uppercase; }
-    .figure-stamp strong { color: var(--acid); font-size: 11px; font-weight: 500; }
-    .figure-index { position: absolute; right: 16px; bottom: 13px; z-index: 1; color: var(--acid); font: 11px var(--mono); }
-    figcaption { display: flex; justify-content: space-between; gap: 15px; padding-top: 9px; color: #686e68; font: 9px/1.5 var(--mono); }
+    .figure-art { position: relative; min-height: 430px; overflow: hidden; display: grid; place-items: center; background: var(--blue); }
+    .figure-art::before { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.2) .65px, transparent .75px); background-size: 9px 9px; opacity: .32; content: ""; }
+    .figure-art img { position: relative; width: 112%; max-width: none; margin: 2% -6% 0; }
+    .figure-stamp { position: absolute; top: 18px; left: 19px; z-index: 1; display: grid; gap: 4px; color: white; font: 9px var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+    .figure-stamp strong { color: #f0f2f6; font-size: 11px; font-weight: 500; }
+    .figure-index { position: absolute; right: 16px; bottom: 13px; z-index: 1; color: #dce4ff; font: 10px var(--mono); }
+    figcaption { display: flex; justify-content: space-between; gap: 15px; padding-top: 9px; color: #59656b; font: 9px/1.5 var(--mono); }
     figcaption a { color: var(--blue); text-decoration: none; }
     figcaption a:hover { text-decoration: underline; }
-    .ticker { display: flex; align-items: center; gap: 18px; padding: 13px 0; border-block: 1px solid var(--line); color: #4e554f; font: 9px var(--mono); letter-spacing: .09em; text-transform: uppercase; }
-    .ticker::before { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--orange); content: ""; }
+    .service-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--ink); }
+    .service-strip div { min-height: 105px; padding: 17px 15px 14px 0; }
+    .service-strip div + div { padding-left: 17px; border-left: 1px solid var(--line); }
+    .service-strip small { display: block; margin-bottom: 7px; color: var(--blue); font: 9px var(--mono); }
+    .service-strip strong { display: block; max-width: 205px; font-size: 15px; line-height: 1.3; font-weight: 600; }
     section { scroll-margin-top: 24px; }
-    .folio-section { padding: 90px 0; border-bottom: 1px solid var(--line); }
-    .section-label { display: flex; align-items: center; gap: 12px; margin: 0 0 34px; color: var(--blue); font: 10px var(--mono); letter-spacing: .11em; text-transform: uppercase; }
-    .section-label b { color: var(--orange); font-weight: 400; }
-    .approach-head { display: grid; grid-template-columns: .83fr 1.17fr; gap: 50px; align-items: start; margin-bottom: 45px; }
-    h2 { margin: 0; font: 400 clamp(44px, 6vw, 77px)/.96 var(--serif); letter-spacing: -.045em; }
-    .approach-head p { max-width: 430px; margin: 4px 0 0; color: #5d645d; font-size: 14px; line-height: 1.8; }
-    .method-list { margin: 0; padding: 0; border-top: 1px solid var(--ink); list-style: none; }
-    .method-list li { display: grid; grid-template-columns: 76px 1fr 1fr; gap: 20px; align-items: baseline; padding: 18px 0 21px; border-bottom: 1px solid var(--line); }
-    .method-list .no { color: var(--blue); font: 11px var(--mono); }
-    .method-list h3 { margin: 0; font: 400 25px/1.1 var(--serif); }
-    .method-list p { max-width: 375px; margin: 0; color: #626961; font-size: 12px; }
-    .study { position: relative; overflow: hidden; margin: 0 calc(clamp(26px, 5vw, 82px) * -1); padding: 75px clamp(26px, 5vw, 82px) 78px; background: var(--acid); }
-    .study::after { position: absolute; right: -90px; bottom: -170px; width: 500px; height: 500px; border: 1px solid rgba(24,29,28,.14); border-radius: 50%; box-shadow: 0 0 0 24px rgba(24,29,28,.025), 0 0 0 48px rgba(24,29,28,.025), 0 0 0 72px rgba(24,29,28,.025), 0 0 0 96px rgba(24,29,28,.025); content: ""; pointer-events: none; }
-    .study-inner { position: relative; z-index: 1; display: grid; grid-template-columns: .8fr 1.2fr; gap: 70px; align-items: start; }
-    .study .section-label { color: #334012; }
-    .study .section-label b { color: #9c392c; }
-    .study h2 { max-width: 630px; }
-    .study-copy { max-width: 440px; margin: 3px 0 25px; color: #34392a; font-size: 14px; line-height: 1.8; }
-    .study-facts { display: flex; flex-wrap: wrap; gap: 9px 22px; margin: 0 0 25px; color: #4c523d; font: 9px var(--mono); text-transform: uppercase; }
-    .study-facts span + span::before { display: inline-block; width: 4px; height: 4px; margin: 0 10px 2px 0; border-radius: 50%; background: #9c392c; content: ""; }
-    .paper-link { display: inline-flex; align-items: center; gap: 12px; padding-bottom: 3px; border-bottom: 1px solid var(--ink); color: var(--ink); font-size: 12px; font-weight: 700; text-decoration: none; }
-    .paper-link:hover { border-color: var(--orange); color: #783327; }
-    .quote-section { display: grid; grid-template-columns: .9fr 1.1fr; gap: 60px; align-items: start; padding: 86px 0; border-bottom: 1px solid var(--line); }
-    .quote-section blockquote { max-width: 620px; margin: 0; font: 400 clamp(43px, 5.4vw, 70px)/.98 var(--serif); letter-spacing: -.04em; }
-    .quote-section blockquote em { color: var(--blue); }
-    .quote-aside { max-width: 410px; padding-top: 8px; }
-    .quote-aside .section-label { margin-bottom: 19px; }
-    .quote-aside p { margin: 0; color: #5d645d; font-size: 13px; line-height: 1.85; }
-    .deliveries { display: grid; grid-template-columns: 1fr 1fr; gap: 0 42px; margin-top: 26px; }
-    .delivery { display: grid; grid-template-columns: 31px 1fr; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
-    .delivery span { color: var(--blue); font: 9px var(--mono); }
-    .delivery strong { font-size: 11px; font-weight: 600; }
-    .contact { padding: 86px 0 70px; }
-    .contact-head { display: grid; grid-template-columns: .83fr 1.17fr; gap: 50px; margin-bottom: 37px; }
-    .contact-head p { max-width: 430px; margin: 3px 0 0; color: #5d645d; font-size: 13px; line-height: 1.8; }
-    .contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 23px 32px; padding-top: 25px; border-top: 1px solid var(--ink); }
-    .contact-form label { display: block; color: #656b63; font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .section { padding: 82px 0; border-bottom: 1px solid var(--line); }
+    .section-label { display: flex; align-items: center; gap: 12px; margin: 0 0 28px; color: var(--blue); font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .section-label b { color: var(--orange); font-weight: 500; }
+    .section-head { display: grid; grid-template-columns: .85fr 1.15fr; gap: 48px; align-items: start; margin-bottom: 38px; }
+    h2 { margin: 0; font-size: clamp(38px, 4.5vw, 62px); line-height: 1.05; letter-spacing: -.05em; font-weight: 600; }
+    .section-head > p { max-width: 500px; margin: 4px 0 0; color: #4e5a60; font-size: 16px; line-height: 1.7; }
+    .service-list { margin: 0; padding: 0; border-top: 1px solid var(--ink); list-style: none; }
+    .service-list li { display: grid; grid-template-columns: 68px 1fr 1fr; gap: 20px; align-items: baseline; padding: 18px 0 20px; border-bottom: 1px solid var(--line); }
+    .service-list .no { color: var(--blue); font: 10px var(--mono); }
+    .service-list h3 { margin: 0; font-size: 22px; line-height: 1.2; letter-spacing: -.025em; font-weight: 600; }
+    .service-list p { max-width: 440px; margin: 0; color: #4f5a60; font-size: 14px; line-height: 1.6; }
+    .process { background: var(--soft-blue); margin: 0 calc(clamp(26px, 5vw, 82px) * -1); padding: 68px clamp(26px, 5vw, 82px) 72px; }
+    .process-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 50px; align-items: start; }
+    .process h2 { max-width: 490px; }
+    .process-intro { max-width: 460px; margin: 16px 0 0; color: #4e5b63; font-size: 15px; }
+    .process-list { margin: 0; padding: 0; border-top: 1px solid #aeb8c7; list-style: none; }
+    .process-list li { display: grid; grid-template-columns: 42px 1fr; gap: 12px; padding: 15px 0; border-bottom: 1px solid #aeb8c7; }
+    .process-list .no { color: var(--blue); font: 10px var(--mono); }
+    .process-list strong { display: block; margin-bottom: 2px; font-size: 16px; font-weight: 600; }
+    .process-list p { margin: 0; color: #4f5c64; font-size: 13px; }
+    .research { display: grid; grid-template-columns: .8fr 1.2fr; gap: 55px; padding: 78px 0; border-bottom: 1px solid var(--line); }
+    .research h2 { max-width: 440px; }
+    .research-body { padding-top: 4px; }
+    .research-body p { max-width: 570px; margin: 0 0 18px; color: #4d595e; font-size: 16px; line-height: 1.7; }
+    .research-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 20px 0 23px; color: #4d595e; font: 9px var(--mono); text-transform: uppercase; }
+    .research-facts span + span::before { display: inline-block; width: 4px; height: 4px; margin: 0 9px 2px 0; border-radius: 50%; background: var(--orange); content: ""; }
+    .paper-link { display: inline-flex; align-items: center; gap: 11px; padding-bottom: 3px; border-bottom: 1px solid var(--blue); color: var(--blue); font-size: 13px; font-weight: 600; text-decoration: none; }
+    .paper-link:hover { border-color: var(--orange); color: #a33f2b; }
+    .profile { display: grid; grid-template-columns: .85fr 1.15fr; gap: 48px; padding: 55px 0; border-bottom: 1px solid var(--line); }
+    .profile h2 { font-size: 32px; }
+    .profile p { max-width: 590px; margin: 1px 0 0; color: #4e5a60; font-size: 14px; line-height: 1.7; }
+    .contact { padding: 76px 0 63px; }
+    .contact-head { display: grid; grid-template-columns: .85fr 1.15fr; gap: 48px; margin-bottom: 33px; }
+    .contact-head > p { max-width: 480px; margin: 4px 0 0; color: #4e5a60; font-size: 15px; line-height: 1.7; }
+    .contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 30px; padding-top: 23px; border-top: 1px solid var(--ink); }
+    .contact-form label { display: block; color: #59656b; font: 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
     .contact-form label.wide { grid-column: 1 / -1; }
-    .contact-form input, .contact-form textarea { display: block; width: 100%; margin-top: 6px; padding: 9px 0 10px; border: 0; border-bottom: 1px solid #aaa99d; border-radius: 0; outline: 0; background: transparent; color: var(--ink); font: 15px var(--sans); }
-    .contact-form textarea { min-height: 76px; resize: vertical; }
+    .contact-form input, .contact-form textarea { display: block; width: 100%; margin-top: 6px; padding: 9px 0 10px; border: 0; border-bottom: 1px solid #a6aaa5; border-radius: 0; outline: 0; background: transparent; color: var(--ink); font: 15px var(--sans); }
+    .contact-form textarea { min-height: 70px; resize: vertical; }
     .contact-form input:focus, .contact-form textarea:focus { border-color: var(--blue); box-shadow: 0 1px 0 var(--blue); }
     .form-end { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 25px; margin-top: 1px; }
-    .form-note { max-width: 430px; margin: 0; color: #74796f; font-size: 10px; line-height: 1.55; }
-    .send { display: inline-flex; align-items: center; gap: 16px; padding: 11px 0; border: 0; border-bottom: 1px solid var(--blue); background: transparent; color: var(--blue); cursor: pointer; font-size: 12px; font-weight: 700; }
+    .form-note { max-width: 440px; margin: 0; color: #6a7477; font-size: 10px; line-height: 1.55; }
+    .send { display: inline-flex; align-items: center; gap: 14px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--blue); background: transparent; color: var(--blue); cursor: pointer; font-size: 13px; font-weight: 700; }
     .send span { font-size: 16px; font-weight: 400; }
-    .send:hover { border-color: var(--orange); color: #a13828; }
-    .footer { display: flex; justify-content: space-between; gap: 20px; padding: 18px 0 25px; border-top: 1px solid var(--line); color: #6f756e; font: 9px var(--mono); }
+    .send:hover { border-color: var(--orange); color: #a33f2b; }
+    .footer { display: flex; justify-content: space-between; gap: 20px; padding: 17px 0 24px; border-top: 1px solid var(--line); color: #606b6e; font: 9px var(--mono); }
     .footer a { color: var(--blue); text-decoration: none; }
     .footer a:hover { text-decoration: underline; }
-    @media (min-width: 1500px) { .page { margin-right: auto; } }
     @media (max-width: 980px) {
       :root { --rail: 180px; }
       .rail { padding-inline: 18px; }
       .page { padding-inline: 32px; }
-      .hero { gap: 32px; }
-      .figure-art { min-height: 370px; }
-      .approach-head, .contact-head { grid-template-columns: .72fr 1.28fr; gap: 30px; }
-      .study { margin-inline: -32px; padding-inline: 32px; }
-      .study-inner { gap: 35px; }
-      .quote-section { gap: 35px; }
+      .hero { gap: 30px; }
+      .figure-art { min-height: 350px; }
+      .section-head, .research, .profile, .contact-head { gap: 30px; }
+      .process { margin-inline: -32px; padding-inline: 32px; }
     }
     @media (max-width: 700px) {
       :root { --rail: 0px; }
-      .rail { position: relative; inset: auto; width: auto; height: 68px; flex-direction: row; align-items: center; justify-content: space-between; padding: 0 17px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .rail { position: relative; inset: auto; width: auto; height: 66px; flex-direction: row; align-items: center; justify-content: space-between; padding: 0 17px; border-right: 0; border-bottom: 1px solid var(--line); }
       .monogram { width: 37px; height: 37px; }
-      .rail-nav { display: flex; gap: 12px; margin: 0; }
+      .rail-nav { display: flex; gap: 13px; margin: 0; }
       .rail-nav a { display: block; padding: 9px 0; font-size: 0; }
       .rail-nav a span { font-size: 10px; }
       .rail-note, .rail-contact { display: none; }
       .page { width: 100%; margin: 0; padding-inline: 19px; }
-      .masthead { min-height: 51px; font-size: 8px; }
-      .hero { grid-template-columns: 1fr; gap: 36px; padding: 53px 0 38px; }
-      h1 { font-size: clamp(65px, 17vw, 106px); }
-      .hero-copy { font-size: 14px; }
-      .figure-art { min-height: 330px; }
+      .masthead { min-height: 49px; font-size: 8px; }
+      .masthead span:nth-child(2) { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 31px; padding: 48px 0 35px; }
+      h1 { font-size: clamp(49px, 12vw, 72px); line-height: 1.02; }
+      .hero-copy { font-size: 16px; }
+      .figure-art { min-height: 300px; }
       .figure-art img { width: 125%; margin-left: -12%; }
-      .ticker { font-size: 8px; gap: 10px; }
-      .folio-section { padding: 62px 0; }
-      .section-label { margin-bottom: 25px; }
-      .approach-head, .contact-head { grid-template-columns: 1fr; gap: 17px; margin-bottom: 30px; }
-      h2 { font-size: 55px; }
-      .method-list li { grid-template-columns: 38px 1fr; gap: 8px 13px; padding: 15px 0; }
-      .method-list h3 { font-size: 24px; }
-      .method-list p { grid-column: 2; }
-      .study { margin-inline: -19px; padding: 58px 19px 62px; }
-      .study-inner { grid-template-columns: 1fr; gap: 22px; }
-      .study h2 { font-size: 57px; }
-      .study-copy { font-size: 13px; }
-      .quote-section { grid-template-columns: 1fr; gap: 29px; padding: 62px 0; }
-      .quote-section blockquote { font-size: 54px; }
-      .deliveries { gap: 0 18px; }
-      .contact { padding: 62px 0 48px; }
-      .contact-form { grid-template-columns: 1fr; gap: 19px; }
+      .service-strip { grid-template-columns: 1fr 1fr; }
+      .service-strip div { min-height: 88px; padding: 13px 10px 12px 0; }
+      .service-strip div + div { padding-left: 12px; }
+      .service-strip div:nth-child(3) { border-top: 1px solid var(--line); }
+      .service-strip div:nth-child(4) { border-top: 1px solid var(--line); }
+      .service-strip strong { font-size: 13px; }
+      .section { padding: 58px 0; }
+      .section-head, .research, .profile, .contact-head { grid-template-columns: 1fr; gap: 16px; margin-bottom: 27px; }
+      h2 { font-size: 43px; }
+      .section-head > p, .contact-head > p { font-size: 14px; }
+      .service-list li { grid-template-columns: 38px 1fr; gap: 8px 12px; padding: 15px 0; }
+      .service-list h3 { font-size: 18px; }
+      .service-list p { grid-column: 2; font-size: 13px; }
+      .process { margin-inline: -19px; padding: 53px 19px 57px; }
+      .process-grid { grid-template-columns: 1fr; gap: 24px; }
+      .process-intro { font-size: 14px; }
+      .research { padding: 58px 0; }
+      .research-body p { font-size: 14px; }
+      .profile { padding: 39px 0; }
+      .profile h2 { font-size: 28px; }
+      .contact { padding: 57px 0 44px; }
+      .contact-form { grid-template-columns: 1fr; gap: 18px; }
       .contact-form label.wide, .form-end { grid-column: auto; }
       .form-end { align-items: flex-start; flex-direction: column; gap: 13px; }
       .footer { flex-direction: column; gap: 7px; }
@@ -179,27 +183,28 @@
   <aside class="rail" aria-label="Navigation du site">
     <a class="identity" href="#haut" aria-label="Divin Stoni Mbanimi, accueil">
       <span class="monogram" aria-hidden="true">DS</span>
-      <span class="identity-text"><strong>Divin Stoni</strong><small>Mbanimi · bio-sciences</small></span>
+      <span class="identity-text"><strong>Divin Stoni</strong><small>Mbanimi · biotechnologie</small></span>
     </a>
     <nav class="rail-nav" aria-label="Sections">
-      <a href="#approche"><span>01</span>La démarche</a>
-      <a href="#recherche"><span>02</span>Recherche</a>
-      <a href="#contact"><span>03</span>Contact</a>
+      <a href="#prestations"><span>01</span>Prestations</a>
+      <a href="#deroulement"><span>02</span>Déroulement</a>
+      <a href="#recherche"><span>03</span>Recherche</a>
+      <a href="#contact"><span>04</span>Contact</a>
     </nav>
-    <div class="rail-note"><strong>Master biotechnologie<br>et santé</strong>Casablanca<br>Études in silico</div>
+    <div class="rail-note"><strong>Master biotechnologie<br>et santé</strong>Casablanca</div>
     <a class="rail-contact" href="mailto:divinstonymbani@gmail.com">ÉCRIRE ↗</a>
   </aside>
 
   <main class="page" id="contenu">
-    <header class="masthead" id="haut"><span>Cahier de modélisation moléculaire</span><span>Études · 01 / Casablanca</span><a href="#contact">Écrire ↗</a></header>
+    <header class="masthead" id="haut"><span>Service de modélisation moléculaire</span><span>Docking protéine–ligand</span><a href="#contact">Demande de projet ↗</a></header>
 
     <section class="hero" aria-labelledby="title">
       <div>
-        <p class="issue">Docking moléculaire / notes de recherche</p>
-        <h1 id="title"><span>Lire la</span><span>forme,</span><span>puis le score.</span></h1>
-        <p class="hero-copy">J’étudie les interactions possibles entre une protéine et de petites molécules. Préparation des structures, docking avec AutoDock Vina, puis examen des poses et de leurs limites.</p>
-        <div class="hero-meta"><span>Divin Stoni Mbanimi</span><span>Biotechnologie & santé</span></div>
-        <a class="hero-link" href="#approche"><b aria-hidden="true">↘</b> Voir comment le travail se construit</a>
+        <p class="eyebrow">Docking moléculaire · AutoDock Vina</p>
+        <h1 id="title">Docking moléculaire <span>pour vos projets de recherche.</span></h1>
+        <p class="hero-copy">Préparation de protéines et de ligands, prédiction de poses, analyse des interactions et présentation des résultats en français.</p>
+        <div class="hero-meta"><span>Une ou plusieurs molécules</span><span>Redocking si ligand de référence</span></div>
+        <a class="hero-link" href="#contact"><b aria-hidden="true">↘</b> Décrire votre projet</a>
       </div>
       <figure class="figure">
         <div class="figure-art">
@@ -207,60 +212,66 @@
           <img src="assets/mexb-2v50-chain-a.png" alt="Trace du squelette protéique de la chaîne A de MexB, calculée à partir des coordonnées du PDB 2V50">
           <span class="figure-index">N ● — ● C</span>
         </div>
-        <figcaption><span>Trace Cα, projection plane</span><a href="https://www.rcsb.org/structure/2V50" target="_blank" rel="noreferrer">Structure source : RCSB PDB ↗</a></figcaption>
+        <figcaption><span>Trace Cα · projection 2D</span><a href="https://www.rcsb.org/structure/2V50" target="_blank" rel="noreferrer">Source : RCSB PDB ↗</a></figcaption>
       </figure>
     </section>
 
-    <div class="ticker">Préparer une structure <span>·</span> Définir une zone <span>·</span> Examiner une pose <span>·</span> Revenir à la question biologique</div>
+    <div class="service-strip" aria-label="Résumé du service">
+      <div><small>01 / PRÉPARATION</small><strong>Protéine cible et ligands</strong></div>
+      <div><small>02 / CALCUL</small><strong>Docking avec AutoDock Vina</strong></div>
+      <div><small>03 / ANALYSE</small><strong>Scores, poses et interactions</strong></div>
+      <div><small>04 / RESTITUTION</small><strong>Figures et méthode détaillée</strong></div>
+    </div>
 
-    <section class="folio-section" id="approche">
-      <p class="section-label"><b>01</b> / Une démarche en quatre temps</p>
-      <div class="approach-head">
-        <h2>Le résultat commence avant le calcul.</h2>
-        <p>La structure choisie, le site de liaison et l’état des molécules influencent ce qui sera exploré. On commence donc par préciser les entrées et la question à laquelle le docking doit répondre.</p>
+    <section class="section" id="prestations">
+      <p class="section-label"><b>01</b> / Prestations</p>
+      <div class="section-head">
+        <h2>Ce que comprend l’étude.</h2>
+        <p>Le périmètre est défini selon la structure disponible, le nombre de molécules et la question de recherche.</p>
       </div>
-      <ol class="method-list">
-        <li><span class="no">01 / CIBLE</span><h3>Lire la structure</h3><p>Identifier la protéine et la chaîne utiles, repérer le site de liaison et vérifier les éléments présents dans la structure.</p></li>
-        <li><span class="no">02 / ENTRÉES</span><h3>Préparer les molécules</h3><p>Mettre en forme le récepteur et les ligands pour le calcul, en gardant une trace des choix de préparation.</p></li>
-        <li><span class="no">03 / DOCKING</span><h3>Explorer les poses</h3><p>Définir la zone de recherche et lancer AutoDock Vina avec les paramètres convenus pour le projet.</p></li>
-        <li><span class="no">04 / LECTURE</span><h3>Comparer, visualiser, expliquer</h3><p>Examiner les poses et les contacts, puis relier les observations à la question de départ sans surinterpréter un score.</p></li>
+      <ol class="service-list">
+        <li><span class="no">01</span><h3>Préparation des structures</h3><p>Préparation de la protéine cible et des ligands pour le calcul; vérification des fichiers et du site de liaison indiqué.</p></li>
+        <li><span class="no">02</span><h3>Docking moléculaire</h3><p>Recherche de poses avec AutoDock Vina, pour une molécule ou pour comparer plusieurs molécules.</p></li>
+        <li><span class="no">03</span><h3>Redocking de contrôle</h3><p>Quand un ligand de référence est disponible, le redocking permet d’évaluer la capacité du protocole à retrouver sa pose.</p></li>
+        <li><span class="no">04</span><h3>Analyse des résultats</h3><p>Tableau des scores, figures des interactions, méthode détaillée et explication en français avec les limites de l’interprétation.</p></li>
       </ol>
     </section>
 
-    <section class="study" id="recherche">
-      <div class="study-inner">
-        <div><p class="section-label"><b>02</b> / Un travail de recherche</p><h2>MexB, une pompe d’efflux à explorer.</h2></div>
-        <div>
-          <p class="study-copy">Dans un préprint, j’ai étudié par criblage in silico 48 antidépresseurs comme inhibiteurs potentiels de MexB chez <i>Pseudomonas aeruginosa</i>. Ce travail illustre comment le docking peut aider à formuler et comparer des hypothèses structurales.</p>
-          <p class="study-facts"><span>48 molécules</span><span>AutoDock Vina</span><span>MexB · P. aeruginosa</span></p>
-          <a class="paper-link" href="https://doi.org/10.26434/chemrxiv.15005724/v1" target="_blank" rel="noreferrer">Lire le préprint sur ChemRxiv <span aria-hidden="true">↗</span></a>
-        </div>
+    <section class="process" id="deroulement">
+      <div class="process-grid">
+        <div><p class="section-label"><b>02</b> / Déroulement</p><h2>Du matériel fourni au compte rendu.</h2><p class="process-intro">Un premier échange sert à préciser la cible, les ligands, le site étudié et les fichiers nécessaires.</p></div>
+        <ol class="process-list">
+          <li><span class="no">01</span><div><strong>Définir la question</strong><p>Préciser la protéine, les molécules et l’objectif de l’étude.</p></div></li>
+          <li><span class="no">02</span><div><strong>Vérifier les entrées</strong><p>Examiner les structures et convenir du protocole adapté au projet.</p></div></li>
+          <li><span class="no">03</span><div><strong>Calculer et analyser</strong><p>Réaliser le docking, examiner les poses et organiser les résultats.</p></div></li>
+          <li><span class="no">04</span><div><strong>Remettre les résultats</strong><p>Transmettre les fichiers, les figures et une explication de la méthode.</p></div></li>
+        </ol>
       </div>
     </section>
 
-    <section class="quote-section" aria-labelledby="interpretation">
-      <blockquote id="interpretation">Un score ouvre une question. Il ne <em>prouve pas</em> une liaison.</blockquote>
-      <div class="quote-aside">
-        <p class="section-label"><b>03</b> / Ce que vous recevez</p>
-        <p>Le docking fournit des prédictions de poses et des scores de classement. Il ne mesure pas à lui seul une affinité expérimentale. Le compte rendu situe les observations dans ce cadre et indique les validations qui restent nécessaires.</p>
-        <div class="deliveries">
-          <div class="delivery"><span>01</span><strong>Résultats et poses</strong></div>
-          <div class="delivery"><span>02</span><strong>Figures d’interactions</strong></div>
-          <div class="delivery"><span>03</span><strong>Paramètres et méthode</strong></div>
-          <div class="delivery"><span>04</span><strong>Explication en français</strong></div>
-        </div>
+    <section class="research" id="recherche">
+      <div><p class="section-label"><b>03</b> / Exemple de recherche</p><h2>Criblage in silico autour de MexB.</h2></div>
+      <div class="research-body">
+        <p>Un préprint présente l’étude de 48 antidépresseurs comme inhibiteurs potentiels de la pompe d’efflux MexB chez <i>Pseudomonas aeruginosa</i>. Le travail mobilise AutoDock Vina et l’analyse des interactions protéine–ligand.</p>
+        <p class="research-facts"><span>48 molécules</span><span>AutoDock Vina</span><span>MexB · P. aeruginosa</span></p>
+        <a class="paper-link" href="https://doi.org/10.26434/chemrxiv.15005724/v1" target="_blank" rel="noreferrer">Lire le préprint sur ChemRxiv <span aria-hidden="true">↗</span></a>
       </div>
+    </section>
+
+    <section class="profile" aria-labelledby="profile-title">
+      <h2 id="profile-title">À propos</h2>
+      <p>Je suis Divin Stoni Mbanimi, étudiant en Master de biotechnologie et santé à Casablanca. Je m’intéresse à l’utilisation du docking moléculaire pour étudier les interactions entre petites molécules et protéines.</p>
     </section>
 
     <section class="contact" id="contact">
-      <p class="section-label"><b>04</b> / Premier échange</p>
-      <div class="contact-head"><h2>Quelle est votre question ?</h2><p>Présentez la cible, les molécules et ce que vous cherchez à comprendre. Nous pourrons d’abord préciser si le docking correspond à votre projet.</p></div>
+      <p class="section-label"><b>04</b> / Contact</p>
+      <div class="contact-head"><h2>Présentez votre projet.</h2><p>Indiquez la cible, les molécules et la question à étudier. Je vous répondrai pour discuter de la faisabilité et des éléments nécessaires.</p></div>
       <form class="contact-form" id="project-form">
         <label>Votre nom<input name="nom" autocomplete="name" required></label>
         <label>Votre e-mail<input type="email" name="email" autocomplete="email" required></label>
         <label class="wide">Protéine / cible<input name="proteine" placeholder="Nom, code PDB ou lien vers la structure" required></label>
-        <label class="wide">Molécules<textarea name="molecules" rows="2" placeholder="Noms, SMILES ou taille approximative de la liste" required></textarea></label>
-        <label class="wide">Votre question<textarea name="question" rows="3" placeholder="Que souhaitez-vous explorer ?" required></textarea></label>
+        <label class="wide">Molécules<textarea name="molecules" rows="2" placeholder="Noms, SMILES ou nombre de molécules" required></textarea></label>
+        <label class="wide">Question de recherche<textarea name="question" rows="3" placeholder="Que souhaitez-vous étudier ?" required></textarea></label>
         <div class="form-end"><p class="form-note">Le formulaire prépare un e-mail dans votre messagerie. Rien n’est envoyé depuis cette page. Pour un premier contact, évitez les données confidentielles.</p><button class="send" type="submit">Préparer mon e-mail <span aria-hidden="true">↗</span></button></div>
       </form>
     </section>
@@ -276,7 +287,7 @@
         'E-mail : ' + data.get('email'),
         'Protéine / cible : ' + data.get('proteine'),
         'Molécules : ' + data.get('molecules'),
-        'Question : ' + data.get('question')
+        'Question de recherche : ' + data.get('question')
       ].join('\n');
       window.location.href = 'mailto:divinstonymbani@gmail.com?subject=' +
         encodeURIComponent('Projet de docking moléculaire') + '&body=' + encodeURIComponent(body);
